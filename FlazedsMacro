@@ -1,0 +1,68 @@
+--// Flazed Throw / Pull Macro
+--// GUI: Medium Box Button
+
+local player = game.Players.LocalPlayer 
+local runService = game:GetService("RunService")
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "FlazedMacro"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 200, 0, 100)
+frame.Position = UDim2.new(0, 30, 0, 150)
+frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+frame.BackgroundTransparency = 0.5
+frame.Active = true
+frame.Draggable = true
+frame.BorderSizePixel = 0
+frame.Parent = gui
+
+-- Title
+local label = Instance.new("TextLabel")
+label.Size = UDim2.new(1, 0, 0, 25)
+label.Position = UDim2.new(0, 0, 0, 0)
+label.BackgroundTransparency = 1
+label.Text = "Made By Flazed"
+label.TextColor3 = Color3.fromRGB(0, 255, 255)
+label.Font = Enum.Font.GothamBold
+label.TextSize = 16
+label.Parent = frame
+
+-- Throw / Pull Button
+local pullActive = false
+local macroBtn = Instance.new("TextButton")
+macroBtn.Size = UDim2.new(0.9, 0, 0, 40) -- medium box size
+macroBtn.Position = UDim2.new(0.05, 0, 0, 40)
+macroBtn.Text = "Throw: OFF"
+macroBtn.BackgroundColor3 = Color3.fromRGB(0, 120, 255) -- blue
+macroBtn.TextColor3 = Color3.new(1, 1, 1)
+macroBtn.Font = Enum.Font.GothamBlack
+macroBtn.TextSize = 16
+macroBtn.BorderSizePixel = 0
+macroBtn.Parent = frame
+
+-- Toggle Button Logic
+macroBtn.MouseButton1Click:Connect(function()
+	pullActive = not pullActive
+	if pullActive then
+		macroBtn.Text = "Pull: ON"
+		macroBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0) -- green
+	else
+		macroBtn.Text = "Throw: OFF"
+		macroBtn.BackgroundColor3 = Color3.fromRGB(0, 120, 255) -- blue
+	end
+end)
+
+-- Macro Rope Logic
+runService.RenderStepped:Connect(function()
+	local ropes = workspace:FindFirstChild("Ropes")
+	if ropes then
+		local myRope = ropes:FindFirstChild(player.Name)
+		if myRope and myRope:FindFirstChild("mainConnectionRope") then
+			myRope.mainConnectionRope.Length = pullActive and 4 or 1000000000000
+		end
+	end
+end)
